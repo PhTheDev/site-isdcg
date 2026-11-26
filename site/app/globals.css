@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+/* Paleta tirada do brasão */
+@theme inline {
+  --color-navy: #13315f;
+  --color-navy-deep: #0b1f3f;
+  --color-crimson: #a51f24;
+  --color-forest: #1d6b40;
+  --color-gold: #c39a3e;
+  --color-gold-light: #e2c77d;
+  --color-parchment: #faf7f0;
+  --color-ink: #1c2230;
+  --color-muted: #5b6475;
+  --font-serif: var(--font-cormorant);
+  --font-sans: var(--font-source);
+}
+
+body {
+  background: var(--color-parchment);
+  color: var(--color-ink);
+}
+
+/* Abertura (components/Abertura.tsx): escondida por padrão; o script do <head> a revela só quando a página ainda não foi vista. */
+[data-abertura-pagina] {
+  visibility: hidden;
+}
+html[data-abertura="tocar"] [data-abertura-pagina] {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-abertura-pagina] {
+    display: none !important;
+  }
+}
+
+.eyebrow {
+  @apply font-sans text-xs font-semibold uppercase tracking-[0.2em] text-gold;
+}

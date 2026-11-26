@@ -1,0 +1,132 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Noticia {
+  id           String    @id @default(uuid()) @db.Char(36)
+  slug         String    @unique @db.VarChar(120)
+  titulo       String    @db.VarChar(200)
+  resumo       String    @db.VarChar(400)
+  corpo        String    @db.MediumText
+  imagemUrl    String?   @map("imagem_url") @db.VarChar(500)
+  publicado    Boolean   @default(false)
+  publicadoEm  DateTime? @map("publicado_em")
+  criadoEm     DateTime  @default(now()) @map("criado_em")
+  atualizadoEm DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([publicado, publicadoEm])
+  @@map("noticias")
+}
+
+model Dissertacao {
+  id            String   @id @default(uuid()) @db.Char(36)
+  titulo        String   @db.VarChar(300)
+  autor         String   @db.VarChar(200)
+  orientador    String   @db.VarChar(200)
+  ano           Int
+  linhaPesquisa String?  @map("linha_pesquisa") @db.VarChar(200)
+  palavrasChave String?  @map("palavras_chave") @db.VarChar(300)
+  resumo        String   @db.Text
+  licenca       String   @db.VarChar(200)
+  autorizacao   Boolean  @default(false) // o autor autorizou a publicação; sem isto não publica
+  arquivo       String?  @db.VarChar(100) // nome do PDF enviado (veja /arquivos)
+  publicado     Boolean  @default(false)
+  criadoEm      DateTime @default(now()) @map("criado_em")
+
+  @@index([publicado, ano])
+  @@map("dissertacoes")
+}
+
+model Edicao {
+  id        String   @id @default(uuid()) @db.Char(36)
+  volume    Int
+  numero    Int
+  ano       Int
+  tema      String   @db.VarChar(300)
+  atual     Boolean  @default(false)
+  publicado Boolean  @default(false)
+  criadoEm  DateTime @default(now()) @map("criado_em")
+  artigos   Artigo[]
+
+  @@unique([volume, numero, ano])
+  @@map("edicoes")
+}
+
+model Artigo {
+  id        String  @id @default(uuid()) @db.Char(36)
+  edicaoId  String  @map("edicao_id") @db.Char(36)
+  edicao    Edicao  @relation(fields: [edicaoId], references: [id], onDelete: Cascade)
+  titulo    String  @db.VarChar(300)
+  autores   String  @db.VarChar(300)
+  resumo    String? @db.Text
+  arquivo   String? @db.VarChar(100) // nome do PDF enviado (veja /arquivos)
+  ordem     Int     @default(0)
+
+  @@index([edicaoId, ordem])
+  @@map("artigos")
+}
+
+model Evento {
+  id        String    @id @default(uuid()) @db.Char(36)
+  titulo    String    @db.VarChar(200)
+  descricao String?   @db.VarChar(1000)
+  local     String?   @db.VarChar(200)
+  inicio    DateTime
+  fim       DateTime?
+  publicado Boolean   @default(false)
+  criadoEm  DateTime  @default(now()) @map("criado_em")
+
+  @@index([publicado, inicio])
+  @@map("eventos")
+}
+
+enum TipoPessoa {
+  DIRECAO
+  PROFESSOR
+}
+
+model Pessoa {
+  id          String     @id @default(uuid()) @db.Char(36)
+  nome        String     @db.VarChar(200)
+  tipo        TipoPessoa
+  cargo       String     @db.VarChar(100)
+  titulacao   String     @db.VarChar(300)
+  disciplinas String?    @db.VarChar(500)
+  lattes      String?    @db.VarChar(500)
+  foto        String?    @db.VarChar(100) // nome do arquivo enviado (veja /arquivos)
+  ordem       Int        @default(0)
+  ativo       Boolean    @default(true)
+  criadoEm    DateTime   @default(now()) @map("criado_em")
+
+  @@index([ativo, tipo, ordem])
+  @@map("pessoas")
+}
+
+model Usuario {
+  id              String    @id @default(uuid()) @db.Char(36)
+  email           String    @unique @db.VarChar(255)
+  senhaHash       String    @map("senha_hash") @db.VarChar(100)
+  falhas          Int       @default(0)
+  bloqueadoAte    DateTime? @map("bloqueado_ate")
+  criadoEm        DateTime  @default(now()) @map("criado_em")
+
+  @@map("usuarios")
+}
+
+model LogAcesso {
+  id        String   @id @default(uuid()) @db.Char(36)
+  usuarioId String?  @map("usuario_id") @db.Char(36)
+  email     String   @db.VarChar(255)
+  evento    String   @db.VarChar(30)
+  ip        String   @db.VarChar(45)
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  @@index([criadoEm])
+  @@map("logs_acesso")
+}
