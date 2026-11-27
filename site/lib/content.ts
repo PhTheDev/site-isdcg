@@ -147,6 +147,7 @@ export interface Person {
   degree: string;
   subjects?: string;
   lattes?: string;
+  photo?: string; // endereço da imagem (vem da API)
 }
 
 export const direction: Person[] = [
@@ -164,22 +165,12 @@ export const professors: Person[] = Array.from({ length: 6 }, () => ({
 
 export const journal = {
   intro: "[Apresentação da revista.]",
+  // Endereço do site da revista no OJS; o botão só aparece quando preenchido.
+  url: "",
   facts: [
     { label: "ISSN", value: "[a definir]" },
     { label: "Periodicidade", value: "[a definir]" },
     { label: "Acesso", value: "[a definir]" },
-  ],
-  current: { label: "[Vol. X, n. Y, Ano]", theme: "[Tema da edição]" },
-  articles: ["[Título do artigo – Autor]", "[Título do artigo – Autor]", "[Título do artigo – Autor]"],
-  submission: [
-    { q: "Como enviar um artigo?", a: "[Resposta.]" },
-    { q: "Como funciona a avaliação?", a: "[Resposta.]" },
-    { q: "Há cobrança de taxas?", a: "[Resposta.]" },
-  ],
-  editorial: [
-    { label: "Editor-chefe", value: "[Nome]" },
-    { label: "Conselho editorial", value: "[Nomes]" },
-    { label: "Contato", value: "[revista@isdcgo.com.br]" },
   ],
 };
 

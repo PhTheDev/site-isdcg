@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import CampoBusca from "@/components/CampoBusca";
 import { navPrincipal, site, type GrupoNav } from "@/lib/content";
 
 // Histerese: encolhe depois de SHRINK_AT e só volta a expandir abaixo de EXPAND_AT. A folga entre os dois é maior que a mudança de
@@ -216,7 +217,10 @@ export default function Header() {
                 </li>
               );
             })}
-            <li className="ml-3" onMouseEnter={() => setAberto(null)}>
+            <li className="ml-2" onMouseEnter={() => setAberto(null)}>
+              <CampoBusca className="w-36 xl:w-48" />
+            </li>
+            <li className="ml-1" onMouseEnter={() => setAberto(null)}>
               <Link href="/contato" aria-current={pathname === "/contato" ? "page" : undefined} onClick={fecharTudo} className={CTA}>
                 Contato
               </Link>
@@ -251,6 +255,7 @@ export default function Header() {
             className="overflow-hidden border-t border-navy/10 bg-white lg:hidden"
           >
             <nav aria-label="Principal (celular)" className="mx-auto max-h-[calc(100dvh-5rem)] max-w-7xl overflow-y-auto px-5 py-4">
+              <CampoBusca className="mb-2" aoEnviar={fecharTudo} />
               {navPrincipal.map((g, i) => (
                 <motion.div key={g.label} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i, duration: 0.3 }} className="py-1">
                   {"itens" in g ? (

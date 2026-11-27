@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { api } from "@/lib/painelApi";
-import { Acoes, BOTAO, BOTAO_CLARO, CAMPO, Campo, Erro, SESSAO_EXPIRADA, useEnvio } from "./ui";
+import { Acoes, CAMPO, Campo, Formulario, Interruptor, CartaoItem, ListaAdmin, SESSAO_EXPIRADA, Secao, Selo, useEnvio } from "./ui";
 import { useLista } from "./useLista";
 
 interface Evento {
@@ -36,44 +36,37 @@ function FormEvento({ evento, aoSalvar, aoCancelar }: { evento: Evento | null; a
   });
 
   return (
-    <form onSubmit={aoEnviar} className="space-y-5 rounded-lg border border-navy/10 bg-white p-6 shadow-sm">
-      <h2 className="font-serif text-2xl font-semibold text-navy">{evento ? "Editar evento" : "Novo evento"}</h2>
-      <Campo rotulo="Título">
-        <input name="titulo" required minLength={3} maxLength={200} defaultValue={evento?.titulo} className={CAMPO} />
-      </Campo>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Campo rotulo="Início">
-          <input name="inicio" type="datetime-local" required defaultValue={paraCampo(evento?.inicio ?? null)} className={CAMPO} />
+    <Formulario titulo={evento ? "Editar evento" : "Novo evento"} descricao="Datas e atividades do Instituto." aoEnviar={aoEnviar} aoCancelar={aoCancelar} enviando={enviando} erro={erro}>
+      <Secao titulo="O evento">
+        <Campo rotulo="Título">
+          <input name="titulo" required minLength={3} maxLength={200} defaultValue={evento?.titulo} className={CAMPO} />
         </Campo>
-        <Campo rotulo="Fim" dica="opcional">
-          <input name="fim" type="datetime-local" defaultValue={paraCampo(evento?.fim ?? null)} className={CAMPO} />
+        <Campo rotulo="Local" dica="opcional">
+          <input name="local" maxLength={200} defaultValue={evento?.local ?? ""} className={CAMPO} />
         </Campo>
-      </div>
-      <Campo rotulo="Local" dica="opcional">
-        <input name="local" maxLength={200} defaultValue={evento?.local ?? ""} className={CAMPO} />
-      </Campo>
-      <Campo rotulo="Descrição" dica="opcional, até 1000 caracteres">
-        <textarea name="descricao" maxLength={1000} rows={4} defaultValue={evento?.descricao ?? ""} className={CAMPO} />
-      </Campo>
-      <label className="flex items-center gap-2 text-sm font-medium text-navy">
-        <input name="publicado" type="checkbox" defaultChecked={evento?.publicado} className="h-4 w-4 accent-crimson" />
-        Publicado (visível no site)
-      </label>
-      <Erro texto={erro} />
-      <div className="flex gap-3">
-        <button type="submit" disabled={enviando} className={BOTAO}>
-          {enviando ? "Salvando…" : "Salvar"}
-        </button>
-        <button type="button" onClick={aoCancelar} className={BOTAO_CLARO}>
-          Cancelar
-        </button>
-      </div>
-    </form>
+        <Campo rotulo="Descrição" dica="opcional">
+          <textarea name="descricao" maxLength={1000} rows={4} defaultValue={evento?.descricao ?? ""} className={CAMPO} />
+        </Campo>
+      </Secao>
+      <Secao titulo="Data e hora">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Campo rotulo="Início">
+            <input name="inicio" type="datetime-local" required defaultValue={paraCampo(evento?.inicio ?? null)} className={CAMPO} />
+          </Campo>
+          <Campo rotulo="Fim" dica="opcional">
+            <input name="fim" type="datetime-local" defaultValue={paraCampo(evento?.fim ?? null)} className={CAMPO} />
+          </Campo>
+        </div>
+      </Secao>
+      <Secao titulo="Publicação">
+        <Interruptor name="publicado" rotulo="Publicado" dica="Desligado, fica como rascunho e não aparece no site." padrao={evento?.publicado} />
+      </Secao>
+    </Formulario>
   );
 }
 
 export default function Eventos() {
-  const { itens, erro, recarregar, executar } = useLista<Evento>("/eventos/admin/todos");
+  const { itens, erro, aviso, aoSalvar: salvou, executar } = useLista<Evento>("/eventos/admin/todos");
   const [editando, setEditando] = useState<Evento | "novo" | null>(null);
 
   if (editando) {
@@ -82,7 +75,7 @@ export default function Eventos() {
         evento={editando === "novo" ? null : editando}
         aoSalvar={() => {
           setEditando(null);
-          recarregar();
+          salvou();
         }}
         aoCancelar={() => setEditando(null)}
       />
@@ -90,38 +83,31 @@ export default function Eventos() {
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-serif text-3xl font-semibold text-navy">Eventos e calendário</h1>
-        <button type="button" onClick={() => setEditando("novo")} className={BOTAO}>
-          Novo evento
-        </button>
-      </div>
-      <Erro texto={erro} />
-      {itens === null && !erro && <p className="mt-8 text-muted">Carregando…</p>}
-      {itens?.length === 0 && <p className="mt-8 text-muted">Nenhum evento cadastrado ainda.</p>}
-
-      <ul className="mt-6 divide-y divide-navy/10 rounded-lg border border-navy/10 bg-white">
-        {itens?.map((e) => (
-          <li key={e.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
-            <div className="min-w-0">
-              <p className="truncate font-semibold text-navy">{e.titulo}</p>
-              <p className="mt-1 text-sm text-muted">
-                <span className={e.publicado ? "font-semibold text-forest" : "font-semibold text-gold"}>{e.publicado ? "Publicado" : "Rascunho"}</span>
-                {" · "}
-                {formatar(e.inicio)}
-                {e.local ? ` · ${e.local}` : ""}
-              </p>
-            </div>
+    <ListaAdmin
+      titulo="Eventos e calendário"
+      descricao="Datas e atividades do Instituto."
+      rotuloNovo="Novo evento"
+      aoNovo={() => setEditando("novo")}
+      itens={itens}
+      erro={erro}
+      aviso={aviso}
+      vazio="Nenhum evento cadastrado ainda."
+      texto={(e) => `${e.titulo} ${e.local ?? ""}`}
+      linha={(e) => (
+        <CartaoItem
+          titulo={e.titulo}
+          selo={<Selo tom={e.publicado ? "ok" : "aviso"}>{e.publicado ? "Publicado" : "Rascunho"}</Selo>}
+          detalhes={`${formatar(e.inicio)}${e.local ? ` · ${e.local}` : ""}`}
+          acoes={
             <Acoes
               publicado={e.publicado}
               aoEditar={() => setEditando(e)}
               aoAlternar={() => executar(() => api(`/eventos/${e.id}`, { method: "PATCH", body: { publicado: !e.publicado } }))}
               aoExcluir={() => executar(() => api(`/eventos/${e.id}`, { method: "DELETE" }))}
             />
-          </li>
-        ))}
-      </ul>
-    </div>
+          }
+        />
+      )}
+    />
   );
 }

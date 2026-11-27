@@ -11,14 +11,6 @@ interface Evento {
   local: string | null;
   inicio: string;
 }
-interface Edicao {
-  id: string;
-  volume: number;
-  numero: number;
-  ano: number;
-  tema: string;
-  atual: boolean;
-}
 
 const CARTAO = "group flex h-full flex-col rounded-2xl border border-navy/10 bg-white p-7 shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-navy/10";
 
@@ -64,25 +56,6 @@ function ProximoEvento() {
   );
 }
 
-function RevistaAtual() {
-  const edicoes = useApi<Edicao[]>("/revista/edicoes");
-  const edicao = edicoes?.find((e) => e.atual) ?? edicoes?.[0];
-  return (
-    <Cartao href="/revista" rotulo="Revista" chamada="Ver a revista">
-      {edicoes === null && <Fantasma larguras={["w-2/3", "w-full"]} />}
-      {edicoes && !edicao && <p className="mt-4 text-muted">Em breve, a primeira edição.</p>}
-      {edicao && (
-        <>
-          <p className="mt-3 text-sm font-semibold text-navy">
-            Vol. {edicao.volume}, n. {edicao.numero}, {edicao.ano}
-          </p>
-          <h3 className="mt-1 font-serif text-2xl font-semibold text-navy italic">{edicao.tema}</h3>
-        </>
-      )}
-    </Cartao>
-  );
-}
-
 function Repositorio() {
   const busca = useApi<{ total: number }>("/dissertacoes?limit=1");
   return (
@@ -120,7 +93,10 @@ export default function Destaques() {
         <ProximoEvento />
       </StaggerItem>
       <StaggerItem>
-        <RevistaAtual />
+        <Cartao href="/revista" rotulo="Revista" chamada="Ver a revista">
+          <h3 className="mt-3 font-serif text-2xl font-semibold text-navy">Revista do Instituto</h3>
+          <p className="mt-2 text-muted">Edições e artigos publicados no portal da revista.</p>
+        </Cartao>
       </StaggerItem>
       <StaggerItem>
         <Repositorio />

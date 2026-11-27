@@ -3,7 +3,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateNoticiaDto, UpdateNoticiaDto } from './noticia.dto.js';
 import { slugify } from './slug.js';
 
-const PUBLIC_SELECT = { id: true, slug: true, titulo: true, resumo: true, corpo: true, imagemUrl: true, publicadoEm: true } as const;
+const PUBLIC_SELECT = { id: true, slug: true, titulo: true, resumo: true, corpo: true, imagem: true, publicadoEm: true } as const;
 
 @Injectable()
 export class NoticiasService {

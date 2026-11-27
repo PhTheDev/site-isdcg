@@ -9,7 +9,6 @@ import { EventosModule } from './eventos/eventos.module.js';
 import { NoticiasModule } from './noticias/noticias.module.js';
 import { PessoasModule } from './pessoas/pessoas.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
-import { RevistaModule } from './revista/revista.module.js';
 
 @Module({
   imports: [
@@ -21,7 +20,6 @@ import { RevistaModule } from './revista/revista.module.js';
     PessoasModule,
     ArquivosModule,
     DissertacoesModule,
-    RevistaModule,
     EventosModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

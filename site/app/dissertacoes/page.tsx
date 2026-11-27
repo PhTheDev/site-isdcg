@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import DissertacoesBusca from "@/components/DissertacoesBusca";
 import { PageHeader, Section } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Dissertações" };
@@ -14,10 +16,9 @@ export default function DissertacoesPage() {
       />
 
       <Section>
-        {/* shortcut: placeholder until the dissertation collection (Tainacan or other) is connected */}
-        <div className="rounded-lg border-2 border-dashed border-navy/20 bg-white p-12 text-center text-muted">
-          [Busca no repositório: integrar com o acervo de dissertações.]
-        </div>
+        <Suspense>
+          <DissertacoesBusca />
+        </Suspense>
       </Section>
 
       <section className="bg-white">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Source_Sans_3 } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ForaDoPainel from "@/components/ForaDoPainel";
 import VoltarAoTopo from "@/components/VoltarAoTopo";
 import { site } from "@/lib/content";
 import "./globals.css";
@@ -39,12 +40,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-gold focus:px-4 focus:py-2">
           Pular para o conteúdo
         </a>
-        <Header />
+        <ForaDoPainel>
+          <Header />
+        </ForaDoPainel>
         <main id="conteudo" className="flex-1">
           {children}
         </main>
-        <Footer />
-        <VoltarAoTopo />
+        <ForaDoPainel>
+          <Footer />
+          <VoltarAoTopo />
+        </ForaDoPainel>
       </body>
     </html>
   );

@@ -14,7 +14,7 @@ model Noticia {
   titulo       String    @db.VarChar(200)
   resumo       String    @db.VarChar(400)
   corpo        String    @db.MediumText
-  imagemUrl    String?   @map("imagem_url") @db.VarChar(500)
+  imagem       String?   @db.VarChar(100) // nome do arquivo enviado (veja /arquivos)
   publicado    Boolean   @default(false)
   publicadoEm  DateTime? @map("publicado_em")
   criadoEm     DateTime  @default(now()) @map("criado_em")
@@ -41,35 +41,6 @@ model Dissertacao {
 
   @@index([publicado, ano])
   @@map("dissertacoes")
-}
-
-model Edicao {
-  id        String   @id @default(uuid()) @db.Char(36)
-  volume    Int
-  numero    Int
-  ano       Int
-  tema      String   @db.VarChar(300)
-  atual     Boolean  @default(false)
-  publicado Boolean  @default(false)
-  criadoEm  DateTime @default(now()) @map("criado_em")
-  artigos   Artigo[]
-
-  @@unique([volume, numero, ano])
-  @@map("edicoes")
-}
-
-model Artigo {
-  id        String  @id @default(uuid()) @db.Char(36)
-  edicaoId  String  @map("edicao_id") @db.Char(36)
-  edicao    Edicao  @relation(fields: [edicaoId], references: [id], onDelete: Cascade)
-  titulo    String  @db.VarChar(300)
-  autores   String  @db.VarChar(300)
-  resumo    String? @db.Text
-  arquivo   String? @db.VarChar(100) // nome do PDF enviado (veja /arquivos)
-  ordem     Int     @default(0)
-
-  @@index([edicaoId, ordem])
-  @@map("artigos")
 }
 
 model Evento {

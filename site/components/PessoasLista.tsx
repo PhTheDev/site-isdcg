@@ -1,6 +1,7 @@
 "use client";
 
 import { PersonCard } from "@/components/ui";
+import { urlArquivo } from "@/lib/painelApi";
 import { useApiList } from "@/lib/useApiList";
 
 interface PessoaApi {
@@ -10,6 +11,7 @@ interface PessoaApi {
   titulacao: string;
   disciplinas: string | null;
   lattes: string | null;
+  foto: string | null;
 }
 
 const GRID = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
@@ -46,7 +48,7 @@ export default function PessoasLista({ tipo, fantasmas = 3 }: { tipo: "DIRECAO" 
       {pessoas.map((p) => (
         <PersonCard
           key={p.id}
-          person={{ name: p.nome, role: p.cargo, degree: p.titulacao, subjects: p.disciplinas ?? undefined, lattes: p.lattes ?? undefined }}
+          person={{ name: p.nome, role: p.cargo, degree: p.titulacao, subjects: p.disciplinas ?? undefined, lattes: p.lattes ?? undefined, photo: p.foto ? urlArquivo(p.foto) : undefined }}
         />
       ))}
     </div>

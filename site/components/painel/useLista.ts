@@ -9,6 +9,14 @@ export function useLista<T>(caminho: string) {
   const [itens, setItens] = useState<T[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [recarga, setRecarga] = useState(0);
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  // O aviso de sucesso some sozinho.
+  useEffect(() => {
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(null), 4000);
+    return () => clearTimeout(t);
+  }, [aviso]);
 
   useEffect(() => {
     let ativo = true;
@@ -26,11 +34,18 @@ export function useLista<T>(caminho: string) {
     setErro(null);
     try {
       await acao();
+      setAviso("Alteração salva.");
       recarregar();
     } catch (falha) {
       setErro(mensagemDeErro(falha, SESSAO_EXPIRADA));
     }
   }
 
-  return { itens, erro, recarregar, executar };
+  /** Chamado quando um formulário salva: recarrega a lista e mostra o aviso. */
+  const aoSalvar = () => {
+    setAviso("Salvo com sucesso.");
+    recarregar();
+  };
+
+  return { itens, erro, aviso, recarregar, aoSalvar, executar };
 }

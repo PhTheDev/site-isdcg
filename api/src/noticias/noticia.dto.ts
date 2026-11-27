@@ -1,5 +1,6 @@
 import { PartialType } from '@nestjs/mapped-types';
-import { IsBoolean, IsOptional, IsString, IsUrl, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { NOME_IMAGEM } from '../arquivos/tipos.js';
 
 export class CreateNoticiaDto {
   @IsString() @MinLength(3) @MaxLength(200)
@@ -11,8 +12,8 @@ export class CreateNoticiaDto {
   @IsString() @MaxLength(20000)
   corpo!: string;
 
-  @IsOptional() @IsUrl({ protocols: ['https'], require_protocol: true }) @MaxLength(500)
-  imagemUrl?: string;
+  @IsOptional() @Matches(NOME_IMAGEM)
+  imagem?: string | null;
 
   @IsOptional() @IsBoolean()
   publicado?: boolean;

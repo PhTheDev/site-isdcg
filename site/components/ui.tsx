@@ -74,9 +74,14 @@ export function PersonCard({ person }: { person: Person }) {
   const initials = person.name.replace(/[^A-Za-zÀ-ÿ ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("");
   return (
     <article className="rounded-lg border border-navy/10 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-navy/10">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-navy font-serif text-2xl text-gold-light" aria-hidden="true">
-        {initials || "·"}
-      </div>
+      {person.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a foto vem da API, fora do domínio do site
+        <img src={person.photo} alt={`Foto de ${person.name}`} width={96} height={96} loading="lazy" className="h-24 w-24 rounded-full object-cover ring-2 ring-gold/60" />
+      ) : (
+        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-navy font-serif text-3xl text-gold-light" aria-hidden="true">
+          {initials || "·"}
+        </div>
+      )}
       <h3 className="mt-4 font-serif text-xl font-semibold text-navy">{person.name}</h3>
       <p className="eyebrow mt-1">{person.role}</p>
       <p className="mt-3 text-sm text-muted">{person.degree}</p>
